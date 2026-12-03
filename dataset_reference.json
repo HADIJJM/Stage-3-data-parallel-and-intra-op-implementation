@@ -1,0 +1,10 @@
+{
+  "full_train_count": 60000,
+  "training_pool_count": 55000,
+  "validation_count": 5000,
+  "test_count": 10000,
+  "full_train_sha256": "ea1aeba6b93f2c945b61626a63db5e6faa86bbea8b1efd1cbe1931f9f76791fa",
+  "test_sha256": "1abca88a7ecb0283643b803cee609afe46d991fdf103b9f36953fd752e092572",
+  "train_indices_sha256": "548a2d5a968424d8ce9a8308890257ef8bd1410ff89888ae497f79e846837b8e",
+  "validation_indices_sha256": "614caf8aa4b6d75c67e11b6d892d412d50a9b450d8cc27f4a467c1debf64fda5"
+}

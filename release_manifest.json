@@ -1,0 +1,12 @@
+{
+  "release": "stage1-member6-v1.0.0",
+  "files": {
+    "baseline.py": "a0a72b28b4ff599cee57146902d51c71a2b5952ec20cc9040150b260e726d901",
+    "benchmark.py": "58cc32f2f22ed715c23afc247a43cf9a2d4427c2e4b0f5ed9c9d6a6c2eeba544",
+    "benchmark_config.json": "4242fc0529db2f5c35767aaf47c5b3855318c1e4cddc7f7587d74a53bbde4098",
+    "dataset_reference.json": "3ac4e8cd0e1073c6b1ad5a846ef78ac33caf3dd99005bddda4a9dd7f1aaa12d6",
+    "requirements.txt": "ebc72ad0909097db5706b382ab2dbb99471e6ceaed021198c1bdf1949c38f24e",
+    ".python-version": "03520ee77719f14d31fd23cdbe29ea0e6dc6e7f181f8d8f99ef053500c192223",
+    "tests/test_benchmark.py": "c32bced75cc4ee718c4cad30f594da16cb0951092aad244b45fce24f79441718"
+  }
+}

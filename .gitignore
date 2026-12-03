@@ -1,0 +1,7 @@
+.venv/
+data/
+results/
+results_parallel/
+analysis_*/
+__pycache__/
+*.pyc
