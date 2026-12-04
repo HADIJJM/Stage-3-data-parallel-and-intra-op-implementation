@@ -32,7 +32,11 @@ def make_config(args):
 
 
 def run_workers(p, config, directory):
+    if p < 1:
+        raise ValueError("process count must be positive")
     directory.mkdir(parents=True, exist_ok=True)
+    if any(directory.iterdir()):
+        raise ValueError("worker output directory must be empty")
     wcfg = dict(config, out_dir=str(directory))
     shm = SharedMemory(create=True, size=p * buffer_width() * 8)  # shared all-reduce buffer
     try:
@@ -47,6 +51,10 @@ def run_workers(p, config, directory):
 def run_one(strategy, p, config, args):
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     directory = args.output_dir / f"member{args.member:02d}_{strategy}_p{p:02d}_{args.mode}_{run_id}"
+    dataset_info = seq.dataset_checks(args.data_dir, config)
+    seq.configure_runtime()
+    if strategy == "intraop":
+        torch.set_num_threads(p)
     info = seq.system_info(args.member, args.location, args.notes)
     cores = info["logical_cores"] or 1
     print(f"\n=== {strategy} p={p} | {info['cpu_model']} | {cores} logical cores ===", flush=True)
@@ -56,12 +64,6 @@ def run_one(strategy, p, config, args):
         records = run_workers(p, config, directory)
     else:  # intraop: one process, p OpenMP/MKL-DNN threads inside PyTorch operators
         directory.mkdir(parents=True)
-        torch.set_num_threads(p)
-        try:
-            torch.set_num_interop_threads(1)
-        except RuntimeError:
-            pass
-        torch.use_deterministic_algorithms(True)
         seq.run_trial(config["warmup_train_size"], dict(config, epochs=config["warmup_epochs"]), args.data_dir)
         records = []
         for rep in range(1, config["repeats"] + 1):
@@ -78,7 +80,14 @@ def run_one(strategy, p, config, args):
                            logical_cores=info["logical_cores"],
                            **{k: v for k, v in rec["trial"].items() if k != "train_size"}))
         epochs.extend(dict(common, **r) for r in rec["epochs"])
+    expected = len(config["train_sizes"]) * config["repeats"]
+    if len(trials) != expected or len(epochs) != expected * config["epochs"]:
+        raise RuntimeError("Incomplete parallel results")
     summary = seq.summarize(trials)
+    identical = all(row["workload_identical"] for row in summary)
+    seq.write_json(directory / "checks.json", dict(completed=True, workload_identical=identical,
+                   replica_hashes_checked=strategy == "dataparallel",
+                   eligible_for_team_comparison=args.mode == "full" and args.location == "local" and identical))
     for row in summary:
         row.update(strategy=strategy, processes=p, mode=args.mode, run_id=run_id)
     seq.write_csv(directory / "trials.csv", trials)
@@ -86,40 +95,26 @@ def run_one(strategy, p, config, args):
     seq.write_csv(directory / "summary.csv", summary)
     seq.write_json(directory / "environment.json",
                    dict(strategy=strategy, processes=p, mode=args.mode, run_id=run_id,
+                        status="complete" if identical else "needs_review",
+                        worker_intraop_threads=p if strategy == "intraop" else 1,
+                        worker_interop_threads=1,
+                        source_sha256={name: seq.sha256_file(seq.ROOT / name) for name in
+                                       ("parallel_train.py", "parallel_benchmark.py", "baseline.py", "benchmark.py")},
+                        dataset=dataset_info,
                         configuration={k: v for k, v in config.items() if k != "required_versions"},
                         system=info))
     print("N       mean total(s)   CV(%)   identical")
     for row in summary:
         print(f"{row['train_size']:6,d}  {row['mean_total_s']:13.3f}  {row['cv_pct']:6.2f}   {row['workload_identical']}")
     print(f"Results: {directory}")
+    if not identical:
+        raise RuntimeError("Parallel repetitions differ; see checks.json")
     return directory
 
 
 def correctness_check(args):
-    """Replicas must reproduce the 1-process run (same global batches, summed gradients)."""
-    config = dict(make_config(args), train_sizes=[1000], epochs=2, repeats=1,
-                  skip_warmup=True, dump_params=True)
-    root = args.output_dir / ("check_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
-    runs = {}
-    for p in [1] + [p for p in args.procs if p != 1]:
-        directory = root / f"p{p:02d}"
-        records = run_workers(p, config, directory)
-        runs[p] = (records[0]["trial"], torch.load(directory / "params.pt"))
-    ref_trial, ref_params = runs[1]
-    ok = True
-    for p, (trial, params) in runs.items():
-        if p == 1:
-            continue
-        max_diff = max((params[k] - ref_params[k]).abs().max().item() for k in ref_params)
-        d_loss = abs(trial["final_train_loss"] - ref_trial["final_train_loss"])
-        d_acc = abs(trial["final_val_acc"] - ref_trial["final_val_acc"])
-        passed = d_loss < 1e-3 and d_acc <= 0.005
-        ok &= passed
-        print(f"p={p} vs p=1: max|dW|={max_diff:.2e}  d(train loss)={d_loss:.2e}  "
-              f"d(val acc)={d_acc:.4f}  {'PASS' if passed else 'FAIL'}")
-    print("Correctness:", "PASS" if ok else "FAIL (investigate before benchmarking)")
-    if not ok:
-        raise RuntimeError("Parallel result differs from the 1-process result.")
+    from correctness import check
+    return check(args, run_workers)
 
 
 def main():
@@ -131,6 +126,8 @@ def main():
     parser.add_argument("--location", choices=("local", "vm", "cloud"), default="local")
     parser.add_argument("--notes", default="")
     parser.add_argument("--check", action="store_true", help="correctness test only")
+    parser.add_argument("--diagnostic-only", action="store_true",
+                        help="allow a different runtime for --check only; never benchmark results")
     parser.add_argument("--synthetic", action="store_true",
                         help="random data, only to test the code without MNIST; never report it")
     parser.add_argument("--data-dir", type=Path, default=seq.ROOT / "data")
@@ -138,8 +135,14 @@ def main():
     args = parser.parse_args()
     if args.member is None and not args.check:
         parser.error("--member 1..11 is required (or use --check)")
+    if any(p < 1 for p in args.procs) or len(set(args.procs)) != len(args.procs):
+        parser.error("--procs must contain unique positive integers")
+    if (args.synthetic or args.diagnostic_only) and not args.check:
+        parser.error("--synthetic and --diagnostic-only are permitted only with --check")
     seq.verify_release()
-    seq.validate_versions(seq.installed_versions(), seq.CONFIG["required_versions"])
+    if not args.diagnostic_only:
+        seq.validate_versions(seq.installed_versions(), seq.CONFIG["required_versions"])
+    seq.configure_runtime()
     if args.check:
         args.member = args.member or 0
         return correctness_check(args)
