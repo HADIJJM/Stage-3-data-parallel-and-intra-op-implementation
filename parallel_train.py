@@ -18,6 +18,7 @@ Design
 
 baseline.py and benchmark.py are imported unchanged (release fingerprints stay valid).
 """
+import copy
 import gc
 import json
 import random
@@ -28,10 +29,12 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
-from torch.utils.data import Subset, TensorDataset
+from torch.utils.data import DataLoader, Subset, TensorDataset
 
 from baseline import SequentialCNN, prepare_mnist
 from benchmark import tensor_hash, validate_trial
+
+from threading import BrokenBarrierError
 
 _POOL = {}
 
@@ -44,9 +47,9 @@ def make_datasets(train_size, cfg):
         x = torch.rand(total, 1, 28, 28, generator=gen)
         y = torch.randint(0, 10, (total,), generator=gen)
         return TensorDataset(x[:train_size], y[:train_size]), TensorDataset(x[train_size:], y[train_size:])
-    key = cfg["data_dir"]
+    key = (str(cfg["data_dir"]), cfg["seed"])
     if key not in _POOL:  # load MNIST once per process (untimed)
-        data = prepare_mnist(data_dir=key, batch_size=cfg["batch_size"], train_size=None, seed=cfg["seed"])
+        data = prepare_mnist(data_dir=key[0], batch_size=cfg["batch_size"], train_size=None, seed=cfg["seed"])
         _POOL[key] = (data.train_loader.dataset, data.val_loader.dataset)
     pool, val = _POOL[key]
     return Subset(pool, range(train_size)), val
@@ -65,7 +68,9 @@ BARRIER_TIMEOUT_S = 1800
 
 def buffer_width():
     """Floats per rank in the shared buffer: big enough for the flattened gradient."""
-    return max(sum(p.numel() for p in SequentialCNN().parameters()), 3)
+    # Inspecting buffer capacity must not advance the caller's model RNG.
+    with torch.random.fork_rng(devices=[]):
+        return max(sum(p.numel() for p in SequentialCNN().parameters()), 32)
 
 
 class SharedComm:
@@ -76,8 +81,9 @@ class SharedComm:
     second barrier stops anyone overwriting the buffer too early.
     """
 
-    def __init__(self, rank, world, shm_name=None, barrier=None):
+    def __init__(self, rank, world, shm_name=None, barrier=None, timeout=BARRIER_TIMEOUT_S):
         self.rank, self.world, self.barrier_obj, self.t = rank, world, barrier, 0.0
+        self.timeout = timeout
         self.shm = None
         if world > 1:
             self.shm = SharedMemory(name=shm_name)
@@ -85,7 +91,10 @@ class SharedComm:
 
     def barrier(self):
         if self.world > 1:
-            self.barrier_obj.wait(BARRIER_TIMEOUT_S)
+            try:
+                self.barrier_obj.wait(self.timeout)
+            except BrokenBarrierError as error:
+                raise RuntimeError(f"Rank {self.rank}: communication barrier broken or timed out") from error
 
     def all_reduce(self, tensor, timed=True):
         """In-place SUM of a 1-D CPU tensor over all ranks."""
@@ -140,17 +149,47 @@ def finish(stats, net):
     return {"loss": stats[0].item() / stats[2].item(), "accuracy": stats[1].item() / stats[2].item()}
 
 
-def train_epoch(model, params, optimizer, dataset, gen, cfg, net):
+def index_loader(dataset, cfg):
+    """Match baseline DataLoader RNG consumption, including its iterator base seed."""
+    return DataLoader(range(len(dataset)), batch_size=cfg["batch_size"], shuffle=True,
+                      num_workers=0, generator=torch.Generator().manual_seed(cfg["seed"]))
+
+
+def assert_replicas(model, net):
+    """All ranks must have byte-identical parameters; every rank participates."""
+    digest = bytes.fromhex(tensor_hash(*model.state_dict().values()))
+    own = torch.tensor(list(digest), dtype=torch.float64)
+    summed = own.clone()
+    net.all_reduce(summed, timed=False)
+    failed = torch.tensor([float(not torch.equal(summed, own * net.world))], dtype=torch.float64)
+    net.all_reduce(failed, timed=False)
+    if failed.item():
+        raise RuntimeError("Model replicas diverged across ranks")
+
+
+def train_epoch(model, params, optimizer, dataset, batches, cfg, net, audit=None):
     rank, world = net.rank, net.world
     model.train()
     criterion = nn.CrossEntropyLoss(reduction="sum")
     stats = torch.zeros(3, dtype=torch.float64)  # loss sum, correct, count (local)
-    order = torch.randperm(len(dataset), generator=gen).tolist()  # identical on all ranks
-    for start in range(0, len(order), cfg["batch_size"]):
-        batch = order[start:start + cfg["batch_size"]]
+    for indices in batches:
+        batch = indices.tolist()
         n = len(batch)
         lo, hi = shard(n, rank, world)
         optimizer.zero_grad(set_to_none=True)
+        # Diagnostic only: full-batch reference from IDENTICAL weights and Adam
+        # state isolates reduction/update correctness from accumulated roundoff.
+        reference = None
+        if audit is not None and rank == 0:
+            reference_model = copy.deepcopy(model)
+            reference_optimizer = torch.optim.Adam(reference_model.parameters(), lr=cfg["learning_rate"])
+            reference_optimizer.load_state_dict(copy.deepcopy(optimizer.state_dict()))
+            x_ref, y_ref = fetch(dataset, batch)
+            nn.CrossEntropyLoss()(reference_model(x_ref), y_ref).backward()
+            reference = dict(initial_parameters=torch.cat([p.detach().reshape(-1) for p in params]).clone(),
+                             reference_gradients=torch.cat([p.grad.reshape(-1) for p in reference_model.parameters()]).detach().clone())
+            reference_optimizer.step()
+            reference["reference_parameters"] = torch.cat([p.detach().reshape(-1) for p in reference_model.parameters()]).clone()
         if hi > lo:
             x, y = fetch(dataset, batch[lo:hi])
             logits = model(x)
@@ -160,7 +199,15 @@ def train_epoch(model, params, optimizer, dataset, gen, cfg, net):
             stats[1] += (logits.argmax(dim=1) == y).sum().item()
             stats[2] += hi - lo
         sync_gradients(params, net)
+        if audit is not None:
+            gradients = torch.cat([p.grad.reshape(-1) for p in params]).detach().clone()
         optimizer.step()
+        if audit is not None:
+            assert_replicas(model, net)
+            if rank == 0:
+                audit.append(dict(indices=batch, gradients=gradients,
+                                  parameters=torch.cat([p.detach().reshape(-1) for p in params]).clone(),
+                                  **reference))
     return finish(stats, net)
 
 
@@ -190,14 +237,15 @@ def run_trial(train_size, cfg, net):
     for p in params:
         net.broadcast(p.data)  # guarantee identical replicas
     optimizer = torch.optim.Adam(params, lr=cfg["learning_rate"])
-    gen = torch.Generator().manual_seed(cfg["seed"])
+    batches = index_loader(train_ds, cfg)
+    audit = [] if cfg.get("audit_steps") else None
     gc.collect()
     rows = []
     for epoch in range(1, cfg["epochs"] + 1):
         net.barrier()  # common start line, outside the timers
         net.t = 0.0
         w0, c0 = time.perf_counter(), time.process_time()
-        train = train_epoch(model, params, optimizer, train_ds, gen, cfg, net)
+        train = train_epoch(model, params, optimizer, train_ds, batches, cfg, net, audit)
         w1 = time.perf_counter()
         val = evaluate(model, val_ds, cfg, net)
         w2, c2 = time.perf_counter(), time.process_time()
@@ -217,6 +265,9 @@ def run_trial(train_size, cfg, net):
                final_train_loss=train["loss"], final_val_loss=val["loss"],
                model_sha256=tensor_hash(*model.state_dict().values()))
     validate_trial(row)
+    assert_replicas(model, net)  # outside epoch timers, before accepting rank 0's result
+    if audit is not None and net.rank == 0:
+        torch.save(audit, Path(cfg["out_dir"]) / "audit.pt")
     return row, rows, model
 
 
@@ -229,7 +280,7 @@ def worker(rank, world, cfg, shm_name, barrier):
         pass
     torch.use_deterministic_algorithms(True)
     torch.backends.mkldnn.enabled = True
-    net = SharedComm(rank, world, shm_name, barrier)
+    net = SharedComm(rank, world, shm_name, barrier, cfg.get("barrier_timeout_s", BARRIER_TIMEOUT_S))
     out = Path(cfg["out_dir"])
     records = []
     try:
@@ -245,5 +296,9 @@ def worker(rank, world, cfg, shm_name, barrier):
                         torch.save(model.state_dict(), out / "params.pt")
                     print(f"  p={world} repeat {rep} N={size:6,d} total={row['total_time_s']:.3f}s "
                           f"comm={row['comm_time_s']:.3f}s val acc={row['final_val_acc']:.2%}", flush=True)
+    except BaseException:
+        # Wake peers immediately if loading/training/writing fails on any rank.
+        barrier.abort()
+        raise
     finally:
         net.close()

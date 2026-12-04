@@ -1,0 +1,9 @@
+  p=1 repeat 1 N= 1,000 total=1.384s comm=0.000s val acc=13.86%
+dataparallel p=1: PASS {'gradients': 0.0, 'parameters': 0.0}
+  p=2 repeat 1 N= 1,000 total=1.359s comm=0.182s val acc=13.86%
+dataparallel p=2: PASS {'gradients': 4.377216100692749e-08, 'parameters': 4.0885061025619507e-07}
+  p=4 repeat 1 N= 1,000 total=1.294s comm=0.181s val acc=13.86%
+dataparallel p=4: PASS {'gradients': 4.0046870708465576e-08, 'parameters': 1.2516975402832031e-06}
+  p=8 repeat 1 N= 1,000 total=1.348s comm=0.279s val acc=13.86%
+dataparallel p=8: PASS {'gradients': 1.788226654753089e-06, 'parameters': 1.3727694749832153e-06}
+Correctness report: /Users/mesharyalbutti/Desktop/pca3/repo/results_parallel/check_20261204T132339826971Z/correctness.json

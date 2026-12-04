@@ -1,3 +1,13 @@
+# Stage 3: CPU data parallelism and intra-op parallelism
+
+B2 correctness checks, fixes, synchronization tests and validation instructions
+are documented in [B2_CORRECTNESS.md](B2_CORRECTNESS.md). Observed validation
+results are in [validation_b2/REPORT.md](validation_b2/REPORT.md).
+
+The original Stage 1 baseline/setup guide follows. Some historical handoff files
+it names are not included in this repository; the B2 report lists the evidence
+actually collected here.
+
 # Stage 1 benchmark — instructions for all 11 members
 
 Release: **stage1-member6-v1.0.0**. Submission deadline: **18 October 2026**.

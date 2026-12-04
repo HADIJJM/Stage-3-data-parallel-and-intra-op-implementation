@@ -1,0 +1,37 @@
+test_environment_rejects_different_runtime (test_benchmark.BenchmarkContractTests.test_environment_rejects_different_runtime) ... ok
+test_fresh_trials_replay_training_without_carrying_warmup_weights (test_benchmark.BenchmarkContractTests.test_fresh_trials_replay_training_without_carrying_warmup_weights) ... ok
+test_nonfinite_metrics_are_rejected (test_benchmark.BenchmarkContractTests.test_nonfinite_metrics_are_rejected) ... ok
+test_only_local_full_valid_runs_qualify_for_required_team_results (test_benchmark.BenchmarkContractTests.test_only_local_full_valid_runs_qualify_for_required_team_results) ... ok
+test_release_rejects_modified_code (test_benchmark.BenchmarkContractTests.test_release_rejects_modified_code) ... ok
+test_summary_uses_sample_std_and_epoch_sample_count (test_benchmark.BenchmarkContractTests.test_summary_uses_sample_std_and_epoch_sample_count) ... ok
+test_aborted_worker_wakes_all_peers (test_parallel.ParallelCorrectnessTests.test_aborted_worker_wakes_all_peers) ... ok
+test_buffer_capacity_does_not_change_initial_weights (test_parallel.ParallelCorrectnessTests.test_buffer_capacity_does_not_change_initial_weights) ... ok
+test_cli_rejects_invalid_counts_and_diagnostic_benchmarks (test_parallel.ParallelCorrectnessTests.test_cli_rejects_invalid_counts_and_diagnostic_benchmarks) ... ok
+test_comparator_rejects_corruption_even_when_accuracy_matches (test_parallel.ParallelCorrectnessTests.test_comparator_rejects_corruption_even_when_accuracy_matches) ... ok
+test_divergent_replica_is_rejected_on_every_rank (test_parallel.ParallelCorrectnessTests.test_divergent_replica_is_rejected_on_every_rank) ... ok
+test_index_batches_match_baseline_across_epochs_and_seeds (test_parallel.ParallelCorrectnessTests.test_index_batches_match_baseline_across_epochs_and_seeds) ... ok
+test_intraop_metadata_records_applied_threads_and_smoke_is_ineligible (test_parallel.ParallelCorrectnessTests.test_intraop_metadata_records_applied_threads_and_smoke_is_ineligible) ... 
+=== intraop p=2 | Apple M3 | 8 logical cores ===
+  p=2 repeat 1 N=    17 total=2.000s
+  p=2 repeat 2 N=    17 total=2.000s
+ok
+test_missing_peer_times_out (test_parallel.ParallelCorrectnessTests.test_missing_peer_times_out) ... N       mean total(s)   CV(%)   identical
+    17          2.000    0.00   True
+Results: /var/folders/nd/4yx58_596_17_9wz_k7lbl0h0000gn/T/tmpdy5r3mpb/member01_intraop_p02_smoke_20261204T132309008520Z
+ok
+test_shards_cover_each_sample_once_including_empty_ranks (test_parallel.ParallelCorrectnessTests.test_shards_cover_each_sample_once_including_empty_ranks) ... ok
+test_shared_buffer_reuse_under_uneven_arrivals (test_parallel.ParallelCorrectnessTests.test_shared_buffer_reuse_under_uneven_arrivals) ... ok
+test_training_matches_sequential_with_uneven_batches_and_empty_ranks (test_parallel.ParallelCorrectnessTests.test_training_matches_sequential_with_uneven_batches_and_empty_ranks) ...   p=1 repeat 1 N=    17 total=0.057s comm=0.000s val acc=0.00%
+  p=1 repeat 2 N=    17 total=0.044s comm=0.000s val acc=0.00%
+  p=2 repeat 1 N=    17 total=0.130s comm=0.039s val acc=0.00%
+  p=2 repeat 2 N=    17 total=0.112s comm=0.035s val acc=0.00%
+  p=4 repeat 1 N=    17 total=0.145s comm=0.042s val acc=0.00%
+  p=4 repeat 2 N=    17 total=0.139s comm=0.046s val acc=0.00%
+ok
+test_worker_failure_propagates_and_parent_unlinks_memory (test_parallel.ParallelCorrectnessTests.test_worker_failure_propagates_and_parent_unlinks_memory) ... W1204 16:23:18.995000 54423 .venv/lib/python3.11/site-packages/torch/multiprocessing/spawn.py:169] Terminating process 54618 via signal SIGTERM
+ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 12.713s
+
+OK

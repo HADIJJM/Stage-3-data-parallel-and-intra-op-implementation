@@ -1,0 +1,5 @@
+intraop p=1: PASS {'gradients': 0.0, 'parameters': 0.0}
+intraop p=2: PASS {'gradients': 0.0, 'parameters': 0.0}
+intraop p=4: PASS {'gradients': 0.0, 'parameters': 0.0}
+intraop p=8: PASS {'gradients': 0.0, 'parameters': 0.0}
+Correctness report: /Users/mesharyalbutti/Desktop/pca3/repo/results_parallel/check_20261204T132328321666Z/correctness.json
