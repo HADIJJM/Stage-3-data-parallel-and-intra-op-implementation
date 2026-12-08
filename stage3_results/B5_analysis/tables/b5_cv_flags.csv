@@ -1,0 +1,13 @@
+machine,strategy,processes,train_size,cv_pct,mean_total_s
+Intel i5-12400F,dataparallel,1,1000,5.797293,22.944826
+Intel i5-12400F,dataparallel,1,2500,5.056658,31.610510
+Intel i5-12400F,intraop,4,2500,5.244513,14.056492
+Apple M4,dataparallel,2,1000,10.111608,7.416239
+Apple M4,dataparallel,2,2500,8.170645,10.854507
+Apple M4,dataparallel,2,5000,7.444177,16.599843
+Apple M4,dataparallel,2,10000,6.971619,27.933985
+Apple M4,intraop,2,1000,13.555076,8.215859
+Apple M4,intraop,2,2500,11.187440,12.091035
+Apple M4,intraop,2,5000,9.098989,18.328841
+Apple M4,intraop,2,10000,7.484037,30.853961
+Apple M4,intraop,2,20000,6.973045,56.225816

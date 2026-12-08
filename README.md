@@ -4,6 +4,10 @@ B2 correctness checks, fixes, synchronization tests and validation instructions
 are documented in [B2_CORRECTNESS.md](B2_CORRECTNESS.md). Observed validation
 results are in [validation_b2/REPORT.md](validation_b2/REPORT.md).
 
+B5 speed-up, efficiency, scalability and bottleneck analysis of the B3 (Intel) and
+B4 (Apple M4) results is in
+[stage3_results/B5_analysis/README_B5_Analysis.md](stage3_results/B5_analysis/README_B5_Analysis.md).
+
 The original Stage 1 baseline/setup guide follows. Some historical handoff files
 it names are not included in this repository; the B2 report lists the evidence
 actually collected here.

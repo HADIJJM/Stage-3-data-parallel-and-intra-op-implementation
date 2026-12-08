@@ -1,0 +1,25 @@
+machine,strategy,processes,run,completed,workload_identical,eligible,status_complete,mode_full,location_local,trial_rows,epoch_rows,summary_rows,counts_ok,summary_matches_trials,config_matches_stage1,dataset_matches_reference,threads_ok,sources_match_repo,all_ok
+Intel i5-12400F,dataparallel,1,member03_dataparallel_p01_full_20261207T134240171729Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,dataparallel,2,member03_dataparallel_p02_full_20261207T140957945493Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,dataparallel,4,member03_dataparallel_p04_full_20261207T142626705240Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,dataparallel,6,member03_dataparallel_p06_full_20261207T143850145446Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,dataparallel,8,member03_dataparallel_p08_full_20261207T145143976347Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,dataparallel,12,member03_dataparallel_p12_full_20261207T150652071048Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,intraop,1,member03_intraop_p01_full_20261207T153135329510Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,intraop,2,member03_intraop_p02_full_20261207T155812145105Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,intraop,4,member03_intraop_p04_full_20261207T161407363460Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,intraop,6,member03_intraop_p06_full_20261207T162643598263Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,intraop,8,member03_intraop_p08_full_20261207T163821930203Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Intel i5-12400F,intraop,12,member03_intraop_p12_full_20261207T164859372230Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,dataparallel,1,member04_dataparallel_p01_full_20261208T055453803484Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,dataparallel,2,member04_dataparallel_p02_full_20261208T060914028077Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,dataparallel,4,member04_dataparallel_p04_full_20261208T062005718389Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,dataparallel,6,member04_dataparallel_p06_full_20261208T062930289229Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,dataparallel,8,member04_dataparallel_p08_full_20261208T063839666880Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,dataparallel,12,member04_dataparallel_p12_full_20261208T064853819943Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,intraop,1,member04_intraop_p01_full_20261208T070153575891Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,intraop,2,member04_intraop_p02_full_20261208T071610374499Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,intraop,4,member04_intraop_p04_full_20261208T072757965189Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,intraop,6,member04_intraop_p06_full_20261208T073818369447Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,intraop,8,member04_intraop_p08_full_20261208T074932607777Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
+Apple M4,intraop,12,member04_intraop_p12_full_20261208T080044160387Z,True,True,True,True,True,True,18,180,6,True,True,True,True,True,True,True
