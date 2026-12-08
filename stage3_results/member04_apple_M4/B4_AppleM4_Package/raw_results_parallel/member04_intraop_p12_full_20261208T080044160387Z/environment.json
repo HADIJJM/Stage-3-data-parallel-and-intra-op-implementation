@@ -1,0 +1,103 @@
+{
+  "strategy": "intraop",
+  "processes": 12,
+  "mode": "full",
+  "run_id": "20261208T080044160387Z",
+  "status": "complete",
+  "worker_intraop_threads": 12,
+  "worker_interop_threads": 1,
+  "source_sha256": {
+    "parallel_train.py": "255ffa35d01d42b63cb2aa1aa4519faa4919eb866c677461170692cd088063d4",
+    "parallel_benchmark.py": "302b6e5330b99b72414aae6daa3c0cb9fee27ddc1d50674d20a98c9f0a878414",
+    "baseline.py": "a0a72b28b4ff599cee57146902d51c71a2b5952ec20cc9040150b260e726d901",
+    "benchmark.py": "58cc32f2f22ed715c23afc247a43cf9a2d4427c2e4b0f5ed9c9d6a6c2eeba544"
+  },
+  "dataset": {
+    "full_train_count": 60000,
+    "training_pool_count": 55000,
+    "validation_count": 5000,
+    "test_count": 10000,
+    "full_train_sha256": "ea1aeba6b93f2c945b61626a63db5e6faa86bbea8b1efd1cbe1931f9f76791fa",
+    "test_sha256": "1abca88a7ecb0283643b803cee609afe46d991fdf103b9f36953fd752e092572",
+    "train_indices_sha256": "548a2d5a968424d8ce9a8308890257ef8bd1410ff89888ae497f79e846837b8e",
+    "validation_indices_sha256": "614caf8aa4b6d75c67e11b6d892d412d50a9b450d8cc27f4a467c1debf64fda5"
+  },
+  "configuration": {
+    "release": "stage1-member6-v1.0.0",
+    "train_sizes": [
+      1000,
+      2500,
+      5000,
+      10000,
+      20000,
+      40000
+    ],
+    "validation_size": 5000,
+    "test_size": 10000,
+    "epochs": 10,
+    "repeats": 3,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "seed": 42,
+    "device": "cpu",
+    "torch_intraop_threads": 1,
+    "torch_interop_threads": 1,
+    "num_workers": 0,
+    "warmup_train_size": 1000,
+    "warmup_epochs": 1,
+    "trial_order": "repeat_then_ascending_size",
+    "data_dir": "<repo>/data",
+    "synthetic": false
+  },
+  "system": {
+    "machine": "member04",
+    "member": 4,
+    "location": "local",
+    "cpu_model": "Apple M4",
+    "physical_cores": 10,
+    "logical_cores": 10,
+    "available_logical_cores": 10,
+    "reported_cpu_frequency_mhz": {
+      "current": 4,
+      "min": 0,
+      "max": 4
+    },
+    "ram_gib": 16.0,
+    "os": "macOS-26.0.1-arm64-arm-64bit",
+    "architecture": "arm64",
+    "versions": {
+      "python": "3.11.16",
+      "torch": "2.8.0",
+      "torchvision": "0.23.0",
+      "numpy": "1.26.4",
+      "psutil": "7.0.0",
+      "pillow": "11.3.0",
+      "filelock": "3.32.3",
+      "fsspec": "2026.7.0",
+      "jinja2": "3.1.6",
+      "markupsafe": "3.0.3",
+      "mpmath": "1.3.0",
+      "networkx": "3.6.1",
+      "sympy": "1.14.0",
+      "typing-extensions": "4.16.0"
+    },
+    "device": "cpu",
+    "torch_threads": 12,
+    "torch_interop_threads": 1,
+    "deterministic_algorithms": true,
+    "mkldnn_enabled": true,
+    "thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "BLIS_NUM_THREADS": "1",
+      "OMP_DYNAMIC": "FALSE",
+      "MKL_DYNAMIC": "FALSE",
+      "CUDA_VISIBLE_DEVICES": "-1"
+    },
+    "notes": "Apple M4 MacBook, 4P+6E cores, macOS; plugged in; heavy apps closed; Member 4 (B4) second CPU architecture",
+    "torch_build": "PyTorch built with:\n  - GCC 4.2\n  - C++ Version: 201703\n  - clang 15.0.0\n  - OpenMP 201811\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: NO AVX\n  - Build settings: BLAS_INFO=accelerate, BUILD_TYPE=Release, COMMIT_SHA=a1cb3cc05d46d198467bebbb6e8fba50a325d4e7, CXX_COMPILER=/usr/bin/c++, CXX_FLAGS= -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DLIBKINETO_NOROCTRACER -DLIBKINETO_NOXPUPTI=ON -DUSE_PYTORCH_QNNPACK -DAT_BUILD_ARM_VEC256_WITH_SLEEF -DUSE_XNNPACK -DUSE_PYTORCH_METAL_EXPORT -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -DUSE_COREML_DELEGATE -O2 -fPIC -DC10_NODEPRECATED -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=braced-scalar-init -Werror=range-loop-construct -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-unknown-pragmas -Wno-unused-parameter -Wno-strict-overflow -Wno-strict-aliasing -Wvla-extension -Wsuggest-override -Wnewline-eof -Winconsistent-missing-override -Winconsistent-missing-destructor-override -Wno-pass-failed -Wno-error=old-style-cast -Wconstant-conversion -Qunused-arguments -faligned-new -fno-math-errno -fno-trapping-math -Werror=format -DUSE_MPS -Wno-missing-braces, LAPACK_INFO=accelerate, TORCH_VERSION=2.8.0, USE_CUDA=OFF, USE_CUDNN=OFF, USE_CUSPARSELT=OFF, USE_EIGEN_FOR_BLAS=ON, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=OFF, USE_MKLDNN=OFF, USE_MPI=OFF, USE_NCCL=OFF, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, USE_XCCL=OFF, USE_XPU=OFF, \n"
+  }
+}
